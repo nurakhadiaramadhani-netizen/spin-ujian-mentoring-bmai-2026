@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin Materi Ujian Mentoring BMAI 2026 — Telkom University Surabaya</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti for Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        blush: {
+                            50: '#fff5f7',
+                            100: '#ffe4ea',
+                            200: '#ffd9df',
+                            300: '#ffb3c1',
+                            400: '#ff809b',
+                            500: '#f43f6b',
+                            600: '#d62854',
+                            700: '#b01c42',
+                            800: '#8d4a5a',
+                            900: '#5c2634',
+                        },
+                        rosegold: {
+                            light: '#f7d6d0',
+                            DEFAULT: '#b76e79',
+                            dark: '#8c4a55'
+                        }
+                    },
+                    boxShadow: {
+                        'rose': '0 10px 30px -5px rgba(141, 74, 90, 0.14)',
+                        'rose-lg': '0 20px 40px -10px rgba(141, 74, 90, 0.22)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #fff5f7 0%, #ffeef2 45%, #fce7ec 100%);
+            min-height: 100vh;
+            color: #4a202a;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff5f7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e5a3b2;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8d4a5a;
+        }
+
+        /* Wheel SVG container & smooth GPU rotation */
+        .wheel-rotor {
+            transform-origin: 150px 150px;
+            will-change: transform;
+        }
+
+        /* Pointer bounce animation when ticking */
+        @keyframes pointerTick {
+            0% { transform: translateX(-50%) rotate(0deg); }
+            40% { transform: translateX(-50%) rotate(-18deg); }
+            100% { transform: translateX(-50%) rotate(0deg); }
+        }
+        .pointer-tick {
+            animation: pointerTick 0.12s ease-out;
+        }
+
+        /* Pop-in animation for result badge */
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            70% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Shimmer gradient button */
+        .btn-rose-gradient {
+            background: linear-gradient(135deg, #b54865 0%, #8d4a5a 55%, #733645 100%);
+            transition: all 0.25s ease;
+        }
+        .btn-rose-gradient:hover:not(:disabled) {
+            background: linear-gradient(135deg, #c95272 0%, #9e5264 55%, #823d4e 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(141, 74, 90, 0.4);
+        }
+        .btn-rose-gradient:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        .btn-rose-gradient:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blush-200 selection:text-blush-900">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-blush-900 text-white px-5 py-3.5 rounded-2xl shadow-rose-lg border border-blush-300/30 transition-all duration-300">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-blush-300 text-lg"></i>
+        <span id="toast-message" class="text-sm font-medium">Pesan notifikasi</span>
+    </div>
+
+    <!-- Modal Popup Hasil Besar (Bisa dibuka/tutup otomatis atau diklik) -->
+    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-blush-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-rose-lg border-2 border-blush-200 text-center relative animate-pop">
+            <button onclick="closeResultModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-blush-50 hover:bg-blush-100 text-blush-800 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blush-100 text-blush-800 text-xs font-bold uppercase tracking-wider mb-3">
+                <i class="fa-solid fa-sparkles text-blush-600"></i>
+                <span id="modal-category">Kategori Materi</span>
+            </div>
+            <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-blush-900 mb-3 leading-snug">
+                Hasil Spin
+            </h3>
+            <div id="modal-latin-box" class="hidden bg-blush-50 border border-blush-200 rounded-2xl p-4 mb-4">
+                <p class="text-[11px] uppercase tracking-wider font-bold text-blush-800/70 mb-1">Bacaan Latin / Panduan Penguji</p>
+                <p id="modal-latin-text" class="text-sm sm:text-base italic font-medium text-blush-900 leading-relaxed"></p>
+            </div>
+            <p id="modal-note" class="text-xs sm:text-sm text-blush-800/80 mb-6"></p>
+            <button onclick="closeResultModal()" class="w-full py-3 rounded-2xl btn-rose-gradient text-white font-bold text-sm tracking-wide shadow-md">
+                Lanjutkan Pengujian
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Panduan & Salin Kode Google Apps Script -->
+    <div id="appscript-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-blush-900/50 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-rose-lg border-2 border-blush-200 relative animate-pop my-8">
+            <button onclick="closeAppsScriptModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-blush-50 hover:bg-blush-100 text-blush-800 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blush-100 text-blush-800 text-xs font-bold uppercase tracking-wider mb-2">
+                <i class="fa-solid fa-code text-blush-600"></i>
+                <span>Integrasi Google Sheets</span>
+            </div>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-blush-900 mb-2">
+                Kode Google Apps Script (Rekap Nilai + Materi Diujikan)
+            </h3>
+            <p class="text-xs sm:text-sm text-blush-800/80 mb-4 leading-relaxed">
+                Tempelkan kode ini di <strong>Ekstensi &gt; Apps Script</strong> pada Google Spreadsheet <em>Regulasi &amp; Rekap Penilaian Ujian Mentoring BMAI 2026</em>. Kode ini otomatis mencatat <strong>nilai ujian</strong> sekaligus <strong>detail materi hasil spin</strong> ke kolom catatan/materi.
+            </p>
+
+            <div class="bg-blush-900 text-blush-50 rounded-2xl p-4 text-xs font-mono overflow-x-auto max-h-64 mb-4 border border-blush-700">
+<pre id="apps-script-code">function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("Rekap Nilai Mentee");
+  var data = JSON.parse(e.postData.contents);
+
+  // Cari baris kosong pertama pada Kolom C (Nama Mentee) mulai baris ke-9
+  var row = 9;
+  while (sheet.getRange(row, 3).getValue() !== "") {
+    row++;
+  }
+
+  // Isi identitas & skor ke kolom tabel Rekap Nilai Mentee
+  sheet.getRange(row, 2).setValue(data.nim || "");         // Kolom B: NIM
+  sheet.getRange(row, 3).setValue(data.nama || "");        // Kolom C: Nama Mentee
+  sheet.getRange(row, 4).setValue(data.firqah || "");      // Kolom D: Kelas / Firqah
+  sheet.getRange(row, 5).setValue(data.kategori || "");    // Kolom E: Kategori (Ikhwan/Akhwat)
+  sheet.getRange(row, 6).setValue(data.pekanan !== "" ? Number(data.pekanan) : ""); // Kolom F: Pekanan
+  sheet.getRange(row, 7).setValue(Number(data.quran || 0));   // Kolom G: Baca Al-Qur'an & Tajwid
+  sheet.getRange(row, 8).setValue(Number(data.surah || 0));   // Kolom H: Hafalan Surah
+  sheet.getRange(row, 9).setValue(Number(data.doa || 0));     // Kolom I: Hafalan Doa
+  sheet.getRange(row, 10).setValue(Number(data.praktik || 0));// Kolom J: Praktik Ibadah
+  sheet.getRange(row, 11).setValue(data.survei !== "" ? Number(data.survei) : ""); // Kolom K: Survei
+  sheet.getRange(row, 14).setValue(data.status || "Hadir"); // Kolom N: Status Kehadiran
+
+  // Catat detail materi yang diujikan pada Kolom P (atau kolom sebelah kanan)
+  sheet.getRange(8, 16).setValue("Materi yang Diujikan (Hasil Spin)").setFontWeight("bold");
+  sheet.getRange(row, 16).setValue(data.materiDiujikan || "");
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "success", row: row }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+            </div>
+
+            <div class="bg-blush-50 border border-blush-200 rounded-2xl p-3.5 text-xs text-blush-900 mb-5 space-y-1">
+                <p class="font-bold"><i class="fa-solid fa-list-ol mr-1 text-blush-700"></i> Langkah Deploy Singkat:</p>
+                <p>1. Klik <strong>Salin Kode Script</strong> di bawah &rarr; tempel di editor Apps Script &rarr; klik ikon Save.</p>
+                <p>2. Klik <strong>Terapkan (Deploy) &gt; Deployment baru</strong> &rarr; pilih jenis <strong>Aplikasi web</strong>.</p>
+                <p>3. Ubah akses <em>Yang memiliki akses</em> menjadi <strong>Siapa saja (Anyone)</strong> &rarr; klik <strong>Terapkan</strong>.</p>
+                <p>4. Salin <strong>URL Aplikasi Web</strong> (akhiran <code>/exec</code>) lalu tempelkan ke kolom URL di halaman ini.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button onclick="copyAppsScriptCode()" class="flex-1 py-3 rounded-2xl btn-rose-gradient text-white font-bold text-xs sm:text-sm tracking-wide shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Salin Kode Apps Script</span>
+                </button>
+                <button onclick="closeAppsScriptModal()" class="px-5 py-3 rounded-2xl bg-blush-100 hover:bg-blush-200 text-blush-900 font-bold text-xs sm:text-sm transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Utama -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-blush-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Brand & Title -->
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blush-500 to-blush-800 text-white flex items-center justify-center shadow-rose shrink-0">
+                        <i class="fa-solid fa-dharmachakra text-2xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-blush-100 text-blush-800 text-[11px] font-bold tracking-wide uppercase">
+                                Telkom University Surabaya
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-blush-50 border border-blush-200 text-blush-800 text-[11px] font-semibold">
+                                Luring • Biro Evaluasi
+                            </span>
+                        </div>
+                        <h1 class="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-blush-900 tracking-tight mt-0.5">
+                            Spin Materi Ujian Mentoring BMAI 2026
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Controls: Day Toggle, Sound, Spin All, Reset -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Day 1 / Day 2 Toggle -->
+                    <div class="inline-flex p-1 rounded-2xl bg-blush-100/90 border border-blush-200" role="group" aria-label="Pilih Hari Ujian">
+                        <button id="btn-day1" onclick="setExamDay('day1')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blush-800 text-white shadow-sm">
+                            <i class="fa-regular fa-calendar-check mr-1"></i> Day 1 (Jum, 11 Des)
+                        </button>
+                        <button id="btn-day2" onclick="setExamDay('day2')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-blush-800 hover:bg-blush-200/60">
+                            <i class="fa-regular fa-calendar mr-1"></i> Day 2 (Sab, 12 Des)
+                        </button>
+                    </div>
+
+                    <!-- Mute / Unmute Audio -->
+                    <button id="btn-sound" onclick="toggleSound()" title="Suara Efek Spin" class="w-10 h-10 rounded-2xl bg-blush-50 hover:bg-blush-100 border border-blush-200 text-blush-800 flex items-center justify-center transition">
+                        <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                    </button>
+
+                    <!-- Spin All Button -->
+                    <button id="btn-spin-all" onclick="spinAllWheels()" class="px-4 sm:px-5 py-2.5 rounded-2xl btn-rose-gradient text-white text-xs sm:text-sm font-extrabold tracking-wide shadow-rose flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>SPIN SEMUA SEKALIGUS</span>
+                    </button>
+
+                    <!-- Reset Button -->
+                    <button onclick="resetAll()" class="px-3.5 py-2.5 rounded-2xl bg-white hover:bg-blush-50 border border-blush-300 text-blush-800 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reset / Mentee Berikutnya</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Live Summary Card (Rekap Hasil Mentee) -->
+        <section class="bg-white/95 rounded-3xl border border-blush-200 shadow-rose p-5 sm:p-6 mb-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 mb-5 border-b border-blush-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-blush-100 text-blush-800 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-clipboard-list text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-serif text-lg sm:text-xl font-bold text-blush-900">
+                            Ringkasan Paket Soal Ujian Mentee
+                        </h2>
+                        <p class="text-xs text-blush-800/75">
+                            Otomatis terisi saat roda diputar • <span id="active-day-label" class="font-bold text-blush-700">Jadwal Aktif: Day 1 (Jumat, 11 Desember 2026)</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-blush-800 bg-blush-50 px-3 py-2 rounded-2xl border border-blush-200 cursor-pointer select-none">
+                        <input id="toggle-popup" type="checkbox" checked class="accent-blush-800 w-3.5 h-3.5 rounded">
+                        <span>Popup Hasil</span>
+                    </label>
+                    <button onclick="copySummary()" class="px-4 py-2 rounded-2xl bg-blush-800 hover:bg-blush-900 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Salin Paket Soal</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid 8 Kartu Rekap -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="summary-grid">
+                <!-- Di-render dinamis oleh JS -->
+            </div>
+        </section>
+
+        <!-- Panel Penilaian Penguji & Sinkronisasi Google Sheets -->
+        <section class="bg-white/95 rounded-3xl border border-blush-200 shadow-rose p-5 sm:p-6 mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 mb-5 border-b border-blush-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blush-500 to-blush-800 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <i class="fa-solid fa-file-excel text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="font-serif text-lg sm:text-xl font-bold text-blush-900">
+                                Form Penilaian &amp; Simpan ke Google Sheets
+                            </h2>
+                            <span id="sheet-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                Belum Terhubung
+                            </span>
+                        </div>
+                        <p class="text-xs text-blush-800/75">
+                            Skor ujian + daftar materi hasil spin otomatis dikirim ke tab <strong>Rekap Nilai Mentee</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Pengaturan URL Web App Google Apps Script -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <div class="flex items-center bg-blush-50 border border-blush-200 rounded-2xl px-3 py-2">
+                        <i class="fa-solid fa-link text-blush-800/60 text-xs mr-2"></i>
+                        <input id="webapp-url-input" type="url" placeholder="Tempel URL Web App Apps Script (https://script.google.com/...)" class="bg-transparent text-xs text-blush-900 placeholder-blush-800/45 focus:outline-none w-full sm:w-64">
+                    </div>
+                    <button onclick="saveWebAppUrl()" class="px-3.5 py-2 rounded-2xl bg-blush-800 hover:bg-blush-900 text-white text-xs font-bold transition shrink-0">
+                        Simpan URL
+                    </button>
+                    <button onclick="openAppsScriptModal()" class="px-3.5 py-2 rounded-2xl bg-blush-100 hover:bg-blush-200 text-blush-900 text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-code"></i>
+                        <span>Kode Apps Script</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Identitas & Nilai -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Kolom Kiri: Identitas Mentee & Materi Diujikan (5 Kolom) -->
+                <div class="lg:col-span-5 space-y-3.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-blush-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-id-card text-blush-600"></i> 1. Identitas Mentee &amp; Materi Ujian
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-blush-800 mb-1">NIM Mentee *</label>
+                            <input id="input-nim" type="text" placeholder="Contoh: 1201230001" class="w-full px-3.5 py-2 rounded-xl bg-blush-50/70 border border-blush-200 text-xs sm:text-sm text-blush-900 focus:outline-none focus:border-blush-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-blush-800 mb-1">Kelas / Firqah</label>
+                            <input id="input-firqah" type="text" placeholder="Contoh: SI-47-01 / Firqah 3" class="w-full px-3.5 py-2 rounded-xl bg-blush-50/70 border border-blush-200 text-xs sm:text-sm text-blush-900 focus:outline-none focus:border-blush-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-blush-800 mb-1">Nama Lengkap Mentee *</label>
+                        <input id="mentee-name-input" type="text" placeholder="Masukkan nama lengkap mentee..." class="w-full px-3.5 py-2 rounded-xl bg-blush-50/70 border border-blush-200 text-xs sm:text-sm text-blush-900 focus:outline-none focus:border-blush-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-blush-800 mb-1">Kategori Peserta</label>
+                            <select id="input-kategori" class="w-full px-3.5 py-2 rounded-xl bg-blush-50/70 border border-blush-200 text-xs sm:text-sm text-blush-900 focus:outline-none focus:border-blush-500">
+                                <option value="Ikhwan">Ikhwan (Serambi Kiri)</option>
+                                <option value="Akhwat">Akhwat (Serambi Kanan)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-blush-800 mb-1">Status Kehadiran</label>
+                            <select id="input-status" onchange="handleAttendanceChange()" class="w-full px-3.5 py-2 rounded-xl bg-blush-50/70 border border-blush-200 text-xs sm:text-sm text-blush-900 focus:outline-none focus:border-blush-500">
+                                <option value="Hadir">Hadir</option>
+                                <option value="Tidak Hadir">Tidak Hadir (Nilai 0)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-[11px] font-bold text-blush-800">Catatan Materi yang Diujikan (Otomatis dari Spin)</label>
+                            <button type="button" onclick="syncSpunMaterialsToField()" class="text-[11px] font-bold text-blush-600 hover:underline">
+                                <i class="fa-solid fa-rotate"></i> Refresh dari Spin
+                            </button>
+                        </div>
+                        <textarea id="input-materi-diujikan" rows="3" placeholder="Materi yang diujikan akan otomatis terisi setelah Anda memutar roda spin..." class="w-full px-3.5 py-2 rounded-xl bg-blush-50 border border-blush-200 text-xs text-blush-900 focus:outline-none focus:border-blush-500 leading-relaxed"></textarea>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Input Komponen Nilai & Kalkulasi Otomatis (7 Kolom) -->
+                <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-blush-800 flex items-center gap-1.5 mb-3">
+                            <i class="fa-solid fa-star-half-stroke text-blush-600"></i> 2. Input Skor Evaluasi BMAI 2026
+                        </h3>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div class="p-3 rounded-2xl bg-blush-50/80 border border-blush-200">
+                                <label class="block text-[11px] font-bold text-blush-900">Baca Qur'an &amp; Tajwid</label>
+                                <span class="block text-[10px] text-blush-700 mb-1.5">Maks: 30 | KKM Hadir: 15</span>
+                                <input id="score-quran" type="number" min="0" max="30" step="0.5" placeholder="0 - 30" oninput="recalculateScores()" class="w-full px-3 py-1.5 rounded-xl bg-white border border-blush-300 text-sm font-bold text-blush-900 focus:outline-none focus:border-blush-600">
+                            </div>
+
+                            <div class="p-3 rounded-2xl bg-blush-50/80 border border-blush-200">
+                                <label class="block text-[11px] font-bold text-blush-900">Hafalan Surah (3 Surah)</label>
+                                <span class="block text-[10px] text-blush-700 mb-1.5">Maks: 15 | KKM Hadir: 5</span>
+                                <input id="score-surah" type="number" min="0" max="15" step="0.5" placeholder="0 - 15" oninput="recalculateScores()" class="w-full px-3 py-1.5 rounded-xl bg-white border border-blush-300 text-sm font-bold text-blush-900 focus:outline-none focus:border-blush-600">
+                            </div>
+
+                            <div class="p-3 rounded-2xl bg-blush-50/80 border border-blush-200">
+                                <label class="block text-[11px] font-bold text-blush-900">Hafalan Doa (3 Doa)</label>
+                                <span class="block text-[10px] text-blush-700 mb-1.5">Maks: 15 | KKM Hadir: 5</span>
+                                <input id="score-doa" type="number" min="0" max="15" step="0.5" placeholder="0 - 15" oninput="recalculateScores()" class="w-full px-3 py-1.5 rounded-xl bg-white border border-blush-300 text-sm font-bold text-blush-900 focus:outline-none focus:border-blush-600">
+                            </div>
+
+                            <div class="p-3 rounded-2xl bg-blush-50/80 border border-blush-200">
+                                <label class="block text-[11px] font-bold text-blush-900">Praktik Ibadah</label>
+                                <span class="block text-[10px] text-blush-700 mb-1.5">Maks: 30 | KKM Hadir: 15</span>
+                                <input id="score-praktik" type="number" min="0" max="30" step="0.5" placeholder="0 - 30" oninput="recalculateScores()" class="w-full px-3 py-1.5 rounded-xl bg-white border border-blush-300 text-sm font-bold text-blush-900 focus:outline-none focus:border-blush-600">
+                            </div>
+
+                            <div class="p-3 rounded-2xl bg-blush-50/80 border border-blush-200">
+                                <label class="block text-[11px] font-bold text-blush-900">Survei Mentoring</label>
+                                <span class="block text-[10px] text-blush-700 mb-1.5">Maks: 10 (Biro Evaluasi)</span>
+                                <input id="score-survei" type="number" min="0" max="10" step="0.5" placeholder="Opsional" oninput="recalculateScores()" class="w-full px-3 py-1.5 rounded-xl bg-white border border-blush-300 text-sm font-bold text-blush-900 focus:outline-none focus:border-blush-600">
+                            </div>
+
+                            <div class="p-3 rounded-2xl bg-blush-50/80 border border-blush-200">
+                                <label class="block text-[11px] font-bold text-blush-900">Nilai Pekanan (60%)</label>
+                                <span class="block text-[10px] text-blush-700 mb-1.5">Skala 0–100 (Opsional)</span>
+                                <input id="score-pekanan" type="number" min="0" max="100" step="0.5" placeholder="Opsional" oninput="recalculateScores()" class="w-full px-3 py-1.5 rounded-xl bg-white border border-blush-300 text-sm font-bold text-blush-900 focus:outline-none focus:border-blush-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Box Ringkasan Total Skor & Tombol Simpan -->
+                    <div class="bg-gradient-to-r from-blush-100/90 to-blush-50 border border-blush-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-5">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-blush-800/75">Total Skor Ujian</span>
+                                <span id="calc-total-ujian" class="font-serif text-2xl font-extrabold text-blush-900">0</span>
+                                <span class="text-xs font-semibold text-blush-800">/ 100</span>
+                            </div>
+                            <div class="h-9 w-px bg-blush-300"></div>
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-blush-800/75">Nilai Akhir (60% + 40%)</span>
+                                <span id="calc-nilai-akhir" class="font-serif text-2xl font-extrabold text-blush-700">0.0</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btn-submit-sheet" onclick="submitEvaluation()" class="px-5 py-3 rounded-2xl btn-rose-gradient text-white text-xs sm:text-sm font-extrabold tracking-wide shadow-rose flex items-center gap-2">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                <span>Simpan &amp; Kirim ke Sheets</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Riwayat Pengujian Sesi Ini (Cadangan Lokal + Ekspor CSV) -->
+            <div class="mt-6 pt-5 border-t border-blush-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-blush-900 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-blush-600"></i>
+                            <span>Riwayat Mentee yang Sudah Dinilai Sesi Ini (<span id="history-count">0</span>)</span>
+                        </h3>
+                        <p class="text-[11px] text-blush-800/70">Tersimpan otomatis di browser Anda sebagai cadangan apabila internet terputus.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="downloadHistoryCSV()" class="px-3.5 py-2 rounded-xl bg-blush-100 hover:bg-blush-200 text-blush-900 text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-csv"></i>
+                            <span>Download CSV</span>
+                        </button>
+                        <button onclick="clearHistoryLog()" class="px-3 py-2 rounded-xl bg-white hover:bg-red-50 border border-blush-200 text-blush-800 hover:text-red-700 text-xs font-semibold transition">
+                            Hapus Riwayat
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-blush-200">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-blush-800 text-white">
+                                <th class="py-2.5 px-3 font-bold">NIM</th>
+                                <th class="py-2.5 px-3 font-bold">Nama Mentee</th>
+                                <th class="py-2.5 px-3 font-bold">Firqah</th>
+                                <th class="py-2.5 px-3 font-bold">Skor Ujian</th>
+                                <th class="py-2.5 px-3 font-bold">Materi yang Diujikan (Hasil Spin)</th>
+                                <th class="py-2.5 px-3 font-bold text-center">Status Sheets</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-blush-100 bg-white">
+                            <tr>
+                                <td colspan="6" class="py-4 px-3 text-center text-blush-800/50 italic">
+                                    Belum ada data mentee yang disimpan pada sesi ini.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Utama (Baca Al-Qur'an & Praktik Ibadah - Masing-masing 30 Poin) -->
+        <div class="mb-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-7 rounded-full bg-blush-800"></span>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-blush-900">1. Tilawah Al-Qur'an & Praktik Ibadah</h2>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-blush-200/80 text-blush-900">Bobot Utama: 60 Poin</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10" id="wheels-primary">
+            <!-- Roda 1 (Baca Al-Qur'an) & Roda 6 (Praktik Ibadah) -->
+        </div>
+
+        <!-- Section 2: Hafalan Surah (15 Poin - Pendek, Sedang, Panjang) -->
+        <div class="mb-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-7 rounded-full bg-blush-600"></span>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-blush-900">2. Hafalan Surah (Pendek, Sedang, Panjang)</h2>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-blush-200/80 text-blush-900">Bobot: 15 Poin (3 Surah)</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10" id="wheels-surah">
+            <!-- Roda 2, 3, 4 -->
+        </div>
+
+        <!-- Section 3: Hafalan Doa Harian (15 Poin - Pendek, Sedang, Panjang) -->
+        <div class="mb-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-7 rounded-full bg-rosegold"></span>
+                <h2 class="font-serif text-xl sm:text-2xl font-bold text-blush-900">3. Hafalan Doa Harian (Pendek, Sedang, Panjang)</h2>
+            </div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-blush-200/80 text-blush-900">Bobot: 15 Poin (3 Doa)</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10" id="wheels-doa">
+            <!-- Roda 5A, 5B, 5C -->
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-blush-200 bg-white/70 py-6 mt-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-blush-800/80">
+            <p class="font-semibold">Biro Evaluasi • Mentoring Agama Islam (BMAI) 2026 — Telkom University Surabaya</p>
+            <p>Catatan: Pastikan mentee menyetor 1 surah & 1 doa di setiap tingkatan, serta menjawab 3 hukum tajwid dari ayat tilawah.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. DATA MATERI UJIAN BMAI 2026
+        // ==========================================
+        const TILAWAG_OPTIONS = {
+            day1: [
+                { label: "Al-Jinn (1–5)", full: "QS. Al-Jinn ayat 1–5", note: "Penguji memberikan 3 pertanyaan hukum tajwid dari ayat yang dibaca." },
+                { label: "Al-Jinn (6–10)", full: "QS. Al-Jinn ayat 6–10", note: "Penguji memberikan 3 pertanyaan hukum tajwid dari ayat yang dibaca." },
+                { label: "Al-Mulk (1–5)", full: "QS. Al-Mulk ayat 1–5", note: "Penguji memberikan 3 pertanyaan hukum tajwid dari ayat yang dibaca." },
+                { label: "Al-Mulk (6–10)", full: "QS. Al-Mulk ayat 6–10", note: "Penguji memberikan 3 pertanyaan hukum tajwid dari ayat yang dibaca." }
+            ],
+            day2: [
+                { label: "Al-Insan (1–5)", full: "QS. Al-Insan ayat 1–5", note: "Penguji memberikan 3 pertanyaan hukum tajwid dari ayat yang dibaca." },
+                { label: "Al-Insan (6–10)", full: "QS. Al-Insan ayat 6–10", note: "Penguji memberikan 3 pertanyaan hukum tajwid dari ayat yang dibaca." },
+                { label: "As-Sajdah (1–5)", full: "QS. As-Sajdah ayat 1–5", note: "Penguji memberikan 3 pertanyaan hukum tajwid dari ayat yang dibaca." },
+                { label: "As-Sajdah (6–10)", full: "QS. As-Sajdah ayat 6–10", note: "Penguji memberikan 3 pertanyaan hukum tajwid dari ayat yang dibaca." }
+            ]
+        };
+
+        const WHEEL_CONFIGS = [
+            {
+                id: "tilawah",
+                section: "primary",
+                badge: "30 Poin • Tilawah & Tajwid",
+                title: "Baca Al-Qur'an & Tajwid",
+                subtitle: "Wajib + 3 pertanyaan hukum tajwid dari bacaan",
+                items: TILAWAG_OPTIONS.day1
+            },
+            {
+                id: "praktik",
+                section: "primary",
+                badge: "30 Poin • Praktik Ibadah",
+                title: "Praktik Ibadah",
+                subtitle: "Penilaian meliputi bacaan, gerakan, urutan & ketepatan",
+                items: [
+                    { label: "Wudhu & Tayamum", full: "Praktik Wudhu & Tayamum", note: "Cek niat, urutan rukun wudhu, dan tata cara tayamum." },
+                    { label: "Sholat Fardhu", full: "Praktik Sholat Fardhu", note: "Cek takbiratul ihram, bacaan wajib, tuma'ninah, gerakan & salam." },
+                    { label: "Sholat Jenazah", full: "Praktik Sholat Jenazah", note: "Cek 4 takbir tanpa rukuk/sujud serta bacaan di tiap takbir." }
+                ]
+            },
+            {
+                id: "surah_pendek",
+                section: "surah",
+                badge: "Hafalan Surah • 1/3",
+                title: "Surah Pendek",
+                subtitle: "Setoran 1 surah kategori pendek",
+                items: [
+                    { label: "Al-Kafirun", full: "QS. Al-Kafirun", note: "Kategori Surah Pendek (6 ayat)" },
+                    { label: "Al-Qadr", full: "QS. Al-Qadr", note: "Kategori Surah Pendek (5 ayat)" },
+                    { label: "Al-Lahab", full: "QS. Al-Lahab", note: "Kategori Surah Pendek (5 ayat)" },
+                    { label: "Quraysh", full: "QS. Quraysh", note: "Kategori Surah Pendek (4 ayat)" },
+                    { label: "Al-'Asr", full: "QS. Al-'Asr", note: "Kategori Surah Pendek (3 ayat)" },
+                    { label: "Al-Kausar", full: "QS. Al-Kausar", note: "Kategori Surah Pendek (3 ayat)" },
+                    { label: "An-Nasr", full: "QS. An-Nasr", note: "Kategori Surah Pendek (3 ayat)" }
+                ]
+            },
+            {
+                id: "surah_sedang",
+                section: "surah",
+                badge: "Hafalan Surah • 2/3",
+                title: "Surah Sedang",
+                subtitle: "Setoran 1 surah kategori sedang",
+                items: [
+                    { label: "Al-Humazah", full: "QS. Al-Humazah", note: "Kategori Surah Sedang (9 ayat)" },
+                    { label: "Al-Insyirah", full: "QS. Al-Insyirah", note: "Kategori Surah Sedang (8 ayat)" },
+                    { label: "At-Tin", full: "QS. At-Tin", note: "Kategori Surah Sedang (8 ayat)" },
+                    { label: "Az-Zalzalah", full: "QS. Az-Zalzalah", note: "Kategori Surah Sedang (8 ayat)" },
+                    { label: "At-Takasur", full: "QS. At-Takasur", note: "Kategori Surah Sedang (8 ayat)" },
+                    { label: "Al-Ma'un", full: "QS. Al-Ma'un", note: "Kategori Surah Sedang (7 ayat)" }
+                ]
+            },
+            {
+                id: "surah_panjang",
+                section: "surah",
+                badge: "Hafalan Surah • 3/3",
+                title: "Surah Panjang",
+                subtitle: "Setoran 1 surah kategori panjang",
+                items: [
+                    { label: "Al-'Alaq", full: "QS. Al-'Alaq", note: "Kategori Surah Panjang (19 ayat)" },
+                    { label: "Ad-Dhuha", full: "QS. Ad-Dhuha", note: "Kategori Surah Panjang (11 ayat)" },
+                    { label: "Al-'Adiyat", full: "QS. Al-'Adiyat", note: "Kategori Surah Panjang (11 ayat)" },
+                    { label: "Al-Qari'ah", full: "QS. Al-Qari'ah", note: "Kategori Surah Panjang (11 ayat)" },
+                    { label: "Al-Bayyinah", full: "QS. Al-Bayyinah", note: "Kategori Surah Panjang (8 ayat panjang)" }
+                ]
+            },
+            {
+                id: "doa_pendek",
+                section: "doa",
+                badge: "Hafalan Doa • 1/3",
+                title: "Doa Pendek",
+                subtitle: "Setoran 1 doa kategori pendek",
+                items: [
+                    {
+                        label: "Sebelum Tidur",
+                        full: "Doa Sebelum Tidur",
+                        latin: "Bismika Allâhumma ahyâ wa bismika amût.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    },
+                    {
+                        label: "Masuk Masjid",
+                        full: "Doa Masuk Masjid",
+                        latin: "Allâhummaftahlî abwâba rahmatik.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    },
+                    {
+                        label: "Keluar Masjid",
+                        full: "Doa Keluar Masjid",
+                        latin: "Allâhumma innî as'aluka min fadhlik.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    }
+                ]
+            },
+            {
+                id: "doa_sedang",
+                section: "doa",
+                badge: "Hafalan Doa • 2/3",
+                title: "Doa Sedang",
+                subtitle: "Setoran 1 doa kategori sedang",
+                items: [
+                    {
+                        label: "Sebelum Makan",
+                        full: "Doa Sebelum Makan",
+                        latin: "Allâhumma bârik lanâ fîmâ razaqtanâ wa qinâ ‘adzâbannâr.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    },
+                    {
+                        label: "Setelah Makan",
+                        full: "Doa Setelah Makan",
+                        latin: "Alhamdulillâhil-ladzî ath‘amanâ wa saqânâ wa ja‘alanâ minal muslimîn.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    },
+                    {
+                        label: "Kedua Orang Tua",
+                        full: "Doa untuk Kedua Orang Tua",
+                        latin: "Allâhummaghfirlî dzunûbî wa liwâlidayya warhamhumâ kamâ rabbayânî shaghîrâ.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    },
+                    {
+                        label: "Keluar Rumah",
+                        full: "Doa Keluar Rumah",
+                        latin: "Bismillâhi tawakkaltu ‘alallâh, lâ haula wa lâ quwwata illâ billâh.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    },
+                    {
+                        label: "Bangun Tidur",
+                        full: "Doa Bangun Tidur",
+                        latin: "Alhamdulillâhil-ladzî ahyânâ ba‘da mâ amâtanâ wa ilaihin-nusyûr.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    }
+                ]
+            },
+            {
+                id: "doa_panjang",
+                section: "doa",
+                badge: "Hafalan Doa • 3/3",
+                title: "Doa Panjang",
+                subtitle: "Setoran 1 doa kategori panjang",
+                items: [
+                    {
+                        label: "Sebelum Belajar",
+                        full: "Doa Sebelum Belajar",
+                        latin: "Radhîtu billâhi rabbâ, wa bil-islâmi dînâ, wa bi Muhammadin nabiyyan wa rasûlâ. Rabbi zidnî ‘ilman warzuqnî fahmâ.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    },
+                    {
+                        label: "Setelah Belajar",
+                        full: "Doa Setelah Belajar",
+                        latin: "Allâhumma innî istaudi‘uka mâ ‘allamtanîhi fardud-hu ilayya ‘inda hâjatî ilaihi wa lâ tansanîhi yâ Rabbal-‘âlamîn.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    },
+                    {
+                        label: "Memakai Pakaian",
+                        full: "Doa Memakai Pakaian",
+                        latin: "Allâhumma innî as'aluka min khairihi wa khairi mâ huwa lahu, wa a‘ûdzubika min syarrihi wa syarri mâ huwa lahu.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    },
+                    {
+                        label: "Naik Kendaraan",
+                        full: "Doa Naik Kendaraan",
+                        latin: "Subhânal-ladzî sakhkhara lanâ hâdzâ wa mâ kunnâ lahu muqrinîn, wa innâ ilâ rabbinâ lamunqalibûn.",
+                        note: "Versi berbeda diperbolehkan selama makna benar & bersumber shahih/umum."
+                    }
+                ]
+            }
+        ];
+
+        // Palet warna irisan roda (harmonis dalam nuansa pink/rose/berry namun kontras teksnya jelas)
+        const SLICE_PALETTE = [
+            { bg: "#8d4a5a", text: "#ffffff" }, // Deep Rose
+            { bg: "#ffd9df", text: "#5c2634" }, // Soft Blush Pink
+            { bg: "#c95b77", text: "#ffffff" }, // Raspberry Rose
+            { bg: "#f9b4c4", text: "#4a202a" }, // Pastel Sakura
+            { bg: "#a63d58", text: "#ffffff" }, // Berry Wine
+            { bg: "#ffe8ed", text: "#6e2c3d" }, // Cream Blush
+            { bg: "#b76e79", text: "#ffffff" }  // Rose Gold
+        ];
+
+        // ==========================================
+        // 2. STATE APLIKASI
+        // ==========================================
+        let currentDay = "day1";
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        const wheelState = {};
+        WHEEL_CONFIGS.forEach(cfg => {
+            wheelState[cfg.id] = {
+                rotation: 0,
+                isSpinning: false,
+                selectedItem: null
+            };
+        });
+
+        // ==========================================
+        // 3. WEB AUDIO API (EFEK SUARA KLIK & MENANG)
+        // ==========================================
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+        }
+
+        function playTickSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(680, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.035);
+
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.035);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } catch (e) { /* ignore audio errors */ }
+        }
+
+        function playWinSound() {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = "sine";
+                    const startTime = audioCtx.currentTime + i * 0.07;
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.09, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.28);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.3);
+                });
+            } catch (e) { /* ignore audio errors */ }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById("sound-icon");
+            const btn = document.getElementById("btn-sound");
+            if (soundEnabled) {
+                icon.className = "fa-solid fa-volume-high";
+                btn.classList.remove("opacity-60");
+                showToast("Suara efek spin diaktifkan");
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+                btn.classList.add("opacity-60");
+                showToast("Suara efek spin dimatikan");
+            }
+        }
+
+        // ==========================================
+        // 4. RENDERING SVG WHEEL & KARTU UI
+        // ==========================================
+        function buildWheelSVG(wheelId, items) {
+            const cx = 150, cy = 150, r = 138;
+            const count = items.length;
+            const sliceAngle = 360 / count;
+            let pathsHTML = "";
+
+            items.forEach((item, index) => {
+                // Mulai dari -90 derajat (jam 12 tepat) agar indeks 0 berada di kanan atas
+                const startDeg = index * sliceAngle - 90;
+                const endDeg = (index + 1) * sliceAngle - 90;
+
+                const startRad = (startDeg * Math.PI) / 180;
+                const endRad = (endDeg * Math.PI) / 180;
+
+                const x1 = cx + r * Math.cos(startRad);
+                const y1 = cy + r * Math.sin(startRad);
+                const x2 = cx + r * Math.cos(endRad);
+                const y2 = cy + r * Math.sin(endRad);
+
+                const largeArc = sliceAngle > 180 ? 1 : 0;
+                const palette = SLICE_PALETTE[index % SLICE_PALETTE.length];
+
+                // Posisi & rotasi teks di tengah irisan (radial dari luar ke dalam)
+                const midDeg = startDeg + sliceAngle / 2;
+                const midRad = (midDeg * Math.PI) / 180;
+                const textRadius = count <= 3 ? 78 : 84;
+                const tx = cx + textRadius * Math.cos(midRad);
+                const ty = cy + textRadius * Math.sin(midRad);
+
+                // Jika sudut di sisi kiri, balik teks 180 derajat agar tidak terbalik dibaca
+                let textRotate = midDeg;
+                if (midDeg > 90 && midDeg < 270) {
+                    textRotate += 180;
+                }
+
+                const fontSize = count >= 7 ? "10.5" : (count >= 5 ? "11.5" : "12.5");
+
+                pathsHTML += `
+                    <g>
+                        <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+                              fill="${palette.bg}" stroke="#ffffff" stroke-width="2" />
+                        <text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}"
+                              fill="${palette.text}"
+                              font-size="${fontSize}"
+                              font-weight="700"
+                              font-family="Plus Jakarta Sans, sans-serif"
+                              text-anchor="middle"
+                              dominant-baseline="middle"
+                              transform="rotate(${textRotate.toFixed(2)}, ${tx.toFixed(2)}, ${ty.toFixed(2)})">
+                            ${escapeHTML(item.label)}
+                        </text>
+                    </g>
+                `;
+            });
+
+            // Titik-titik dekoratif emas/rose di pinggir lingkaran luar
+            let dotsHTML = "";
+            const totalDots = 16;
+            for (let i = 0; i < totalDots; i++) {
+                const a = (i * (360 / totalDots) * Math.PI) / 180;
+                const dx = cx + 144 * Math.cos(a);
+                const dy = cy + 144 * Math.sin(a);
+                dotsHTML += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="2.2" fill="#ffd9df" />`;
+            }
+
+            return `
+                <div class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto my-2 select-none">
+                    <!-- Jarum Penunjuk Atas (Jam 12) -->
+                    <div id="pointer-${wheelId}" class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
+                        <svg width="34" height="38" viewBox="0 0 34 38" fill="none">
+                            <path d="M17 36L3 10C1.5 6.5 4 2 8 2H26C30 2 32.5 6.5 31 10L17 36Z" fill="#5c2634" stroke="#ffffff" stroke-width="2.5"/>
+                            <circle cx="17" cy="11" r="4" fill="#ffd9df"/>
+                        </svg>
+                    </div>
+
+                    <!-- Lingkaran Roda SVG -->
+                    <svg viewBox="0 0 300 300" class="w-full h-full drop-shadow-md">
+                        <!-- Outer Ring -->
+                        <circle cx="150" cy="150" r="148" fill="#8d4a5a" />
+                        ${dotsHTML}
+                        <!-- Rotating Group -->
+                        <g id="rotor-${wheelId}" class="wheel-rotor" style="transform: rotate(${wheelState[wheelId].rotation}deg);">
+                            ${pathsHTML}
+                        </g>
+                        <!-- Center Hub -->
+                        <circle cx="150" cy="150" r="24" fill="#ffffff" stroke="#8d4a5a" stroke-width="4" />
+                        <circle cx="150" cy="150" r="10" fill="#d62854" />
+                    </svg>
+                </div>
+            `;
+        }
+
+        function renderAllWheelCards() {
+            const containers = {
+                primary: document.getElementById("wheels-primary"),
+                surah: document.getElementById("wheels-surah"),
+                doa: document.getElementById("wheels-doa")
+            };
+
+            containers.primary.innerHTML = "";
+            containers.surah.innerHTML = "";
+            containers.doa.innerHTML = "";
+
+            WHEEL_CONFIGS.forEach(cfg => {
+                const state = wheelState[cfg.id];
+                const selected = state.selectedItem;
+
+                const cardHTML = `
+                    <article id="card-${cfg.id}" class="bg-white/95 rounded-3xl border border-blush-200 shadow-rose p-5 flex flex-col justify-between transition-all hover:border-blush-300">
+                        <div>
+                            <!-- Card Header -->
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div>
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-blush-100 text-blush-800 text-[11px] font-bold tracking-wide mb-1">
+                                        ${cfg.badge}
+                                    </span>
+                                    <h3 class="font-serif text-lg sm:text-xl font-bold text-blush-900 leading-tight">
+                                        ${cfg.title}
+                                    </h3>
+                                </div>
+                                <span id="status-dot-${cfg.id}" class="w-3 h-3 rounded-full mt-1.5 ${selected ? 'bg-emerald-500 ring-4 ring-emerald-100' : 'bg-blush-200'}" title="${selected ? 'Sudah di-spin' : 'Belum di-spin'}"></span>
+                            </div>
+                            <p class="text-xs text-blush-800/75 mb-3">${cfg.subtitle}</p>
+
+                            <!-- Wheel Container -->
+                            <div id="wheel-wrap-${cfg.id}">
+                                ${buildWheelSVG(cfg.id, cfg.items)}
+                            </div>
+                        </div>
+
+                        <!-- Result Display & Spin Button -->
+                        <div class="mt-3 pt-3 border-t border-blush-100">
+                            <div id="result-box-${cfg.id}" class="min-h-[68px] rounded-2xl p-3 mb-3 flex flex-col justify-center ${selected ? 'bg-blush-50 border border-blush-300' : 'bg-blush-50/50 border border-dashed border-blush-200'}">
+                                ${selected ? `
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-blush-700">Terpilih untuk Mentee:</span>
+                                    <p class="font-bold text-sm sm:text-base text-blush-900 leading-snug">${escapeHTML(selected.full)}</p>
+                                    ${selected.latin ? `<p class="text-xs italic text-blush-800 mt-1 leading-relaxed">"${escapeHTML(selected.latin)}"</p>` : ''}
+                                    ${cfg.id === 'tilawah' ? `<p class="text-[11px] font-semibold text-blush-700 mt-1"><i class="fa-solid fa-circle-info mr-1"></i>+ 3 Pertanyaan Hukum Tajwid</p>` : ''}
+                                ` : `
+                                    <p class="text-xs text-center text-blush-800/55 font-medium">
+                                        Klik tombol <strong>SPIN</strong> di bawah untuk mengundi materi
+                                    </p>
+                                `}
+                            </div>
+
+                            <button id="btn-spin-${cfg.id}" onclick="spinWheel('${cfg.id}', true)" class="w-full py-3 rounded-2xl btn-rose-gradient text-white font-bold text-sm tracking-wide shadow-sm flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                                <span>SPIN ${cfg.title.toUpperCase()}</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+
+                containers[cfg.section].insertAdjacentHTML("beforeend", cardHTML);
+            });
+        }
+
+        function renderSummaryGrid() {
+            const grid = document.getElementById("summary-grid");
+            grid.innerHTML = "";
+
+            WHEEL_CONFIGS.forEach(cfg => {
+                const selected = wheelState[cfg.id].selectedItem;
+                const itemHTML = `
+                    <div class="rounded-2xl p-3.5 border transition-all ${selected ? 'bg-blush-50/90 border-blush-300 shadow-sm' : 'bg-white border-blush-100'}">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blush-800/75">${cfg.title}</span>
+                            ${selected
+                                ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blush-800 text-white">Selesai</span>`
+                                : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blush-100 text-blush-800/70">Belum</span>`
+                            }
+                        </div>
+                        ${selected ? `
+                            <p class="font-bold text-sm text-blush-900 leading-snug">${escapeHTML(selected.full)}</p>
+                            ${selected.latin ? `<p class="text-[11px] italic text-blush-800/90 mt-1 line-clamp-2" title="${escapeHTML(selected.latin)}">${escapeHTML(selected.latin)}</p>` : ''}
+                            ${cfg.id === 'tilawah' ? `<p class="text-[11px] font-medium text-blush-700 mt-0.5">+ 3 pertanyaan tajwid</p>` : ''}
+                        ` : `
+                            <p class="text-xs italic text-blush-800/45 mt-1">— Belum diundi —</p>
+                        `}
+                    </div>
+                `;
+                grid.insertAdjacentHTML("beforeend", itemHTML);
+            });
+        }
+
+        // ==========================================
+        // 5. LOGIKA SPIN ANIMASI HALUS (REQUESTANIMATIONFRAME)
+        // ==========================================
+        function spinWheel(wheelId, showModalOnFinish = true, onCompleteCallback = null) {
+            const state = wheelState[wheelId];
+            if (state.isSpinning) return;
+
+            const cfg = WHEEL_CONFIGS.find(c => c.id === wheelId);
+            if (!cfg) return;
+
+            initAudio();
+            state.isSpinning = true;
+
+            const btn = document.getElementById(`btn-spin-${wheelId}`);
+            if (btn) btn.disabled = true;
+
+            const items = cfg.items;
+            const count = items.length;
+            const sliceAngle = 360 / count;
+
+            // Pilih indeks pemenang secara acak murni
+            const winningIndex = Math.floor(Math.random() * count);
+
+            // Hitung sudut target agar irisan winningIndex berhenti tepat di bawah jarum (jam 12 / 0 derajat)
+            // Pada buildWheelSVG, irisan ke-i berada di sudut [i*sliceAngle, (i+1)*sliceAngle] relatif terhadap jam 12.
+            // Jika roda diputar searah jarum jam sebesar R derajat, maka titik yang berada di bawah jarum (jam 12) adalah (360 - (R % 360)) % 360.
+            // Kita tambahkan sedikit variasi acak di dalam irisan (20% - 80% lebar irisan) agar terlihat natural!
+            const randomOffsetInSlice = (0.22 + Math.random() * 0.56) * sliceAngle;
+            const targetSliceCenterFromTop = winningIndex * sliceAngle + randomOffsetInSlice;
+            const desiredNormalizedAngle = (360 - targetSliceCenterFromTop) % 360;
+
+            const currentNormalized = ((state.rotation % 360) + 360) % 360;
+            let deltaAngle = desiredNormalizedAngle - currentNormalized;
+            if (deltaAngle < 0) deltaAngle += 360;
+
+            // Putaran penuh tambahan (5 sampai 7 putaran)
+            const extraSpins = (5 + Math.floor(Math.random() * 3)) * 360;
+            const startRotation = state.rotation;
+            const totalRotationDelta = extraSpins + deltaAngle;
+            const duration = 3200 + Math.random() * 600; // 3.2 - 3.8 detik
+
+            const rotorEl = document.getElementById(`rotor-${wheelId}`);
+            const pointerEl = document.getElementById(`pointer-${wheelId}`);
+
+            let startTime = null;
+            let lastTickSlice = -1;
+
+            // Ease-out quintic untuk perlambatan dramatis & halus
+            function easeOutQuint(t) {
+                return 1 - Math.pow(1 - t, 5);
+            }
+
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const elapsed = timestamp - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = easeOutQuint(progress);
+
+                const currentAngle = startRotation + totalRotationDelta * eased;
+                state.rotation = currentAngle;
+
+                if (rotorEl) {
+                    rotorEl.style.transform = `rotate(${currentAngle}deg)`;
+                }
+
+                // Deteksi pergantian irisan melewati jarum untuk bunyi tick & animasi jarum
+                const currentSliceIndex = Math.floor((((currentAngle % 360) + 360) % 360) / sliceAngle);
+                if (currentSliceIndex !== lastTickSlice) {
+                    lastTickSlice = currentSliceIndex;
+                    playTickSound();
+                    if (pointerEl) {
+                        pointerEl.classList.remove("pointer-tick");
+                        void pointerEl.offsetWidth; // trigger reflow
+                        pointerEl.classList.add("pointer-tick");
+                    }
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    // Selesai berputar
+                    state.isSpinning = false;
+                    state.selectedItem = items[winningIndex];
+                    if (btn) btn.disabled = false;
+
+                    updateSingleCardResult(cfg, state.selectedItem);
+                    renderSummaryGrid();
+                    syncSpunMaterialsToField();
+
+                    if (showModalOnFinish) {
+                        playWinSound();
+                        triggerSmallConfetti();
+                        const usePopup = document.getElementById("toggle-popup").checked;
+                        if (usePopup) {
+                            openResultModal(cfg, state.selectedItem);
+                        }
+                    }
+
+                    if (typeof onCompleteCallback === "function") {
+                        onCompleteCallback(cfg, state.selectedItem);
+                    }
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        function updateSingleCardResult(cfg, selected) {
+            const box = document.getElementById(`result-box-${cfg.id}`);
+            const dot = document.getElementById(`status-dot-${cfg.id}`);
+            if (dot) {
+                dot.className = "w-3 h-3 rounded-full mt-1.5 bg-emerald-500 ring-4 ring-emerald-100";
+                dot.title = "Sudah di-spin";
+            }
+            if (box) {
+                box.className = "min-h-[68px] rounded-2xl p-3 mb-3 flex flex-col justify-center bg-blush-50 border border-blush-300 animate-pop";
+                box.innerHTML = `
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-blush-700">Terpilih untuk Mentee:</span>
+                    <p class="font-bold text-sm sm:text-base text-blush-900 leading-snug">${escapeHTML(selected.full)}</p>
+                    ${selected.latin ? `<p class="text-xs italic text-blush-800 mt-1 leading-relaxed">"${escapeHTML(selected.latin)}"</p>` : ''}
+                    ${cfg.id === 'tilawah' ? `<p class="text-[11px] font-semibold text-blush-700 mt-1"><i class="fa-solid fa-circle-info mr-1"></i>+ 3 Pertanyaan Hukum Tajwid</p>` : ''}
+                `;
+            }
+        }
+
+        // ==========================================
+        // 6. SPIN SEMUA RODA SEKALIGUS
+        // ==========================================
+        function spinAllWheels() {
+            const anySpinning = Object.values(wheelState).some(s => s.isSpinning);
+            if (anySpinning) return;
+
+            initAudio();
+            const spinAllBtn = document.getElementById("btn-spin-all");
+            spinAllBtn.disabled = true;
+
+            let completedCount = 0;
+            const totalWheels = WHEEL_CONFIGS.length;
+
+            WHEEL_CONFIGS.forEach((cfg, idx) => {
+                // Jeda berurutan 140ms tiap roda agar efek visual bergelombang keren
+                setTimeout(() => {
+                    spinWheel(cfg.id, false, () => {
+                        completedCount++;
+                        if (completedCount === totalWheels) {
+                            spinAllBtn.disabled = false;
+                            playWinSound();
+                            triggerBigConfetti();
+                            showToast("Seluruh paket soal ujian mentee berhasil diundi!");
+                            document.getElementById("summary-grid").scrollIntoView({ behavior: "smooth", block: "center" });
+                        }
+                    });
+                }, idx * 140);
+            });
+        }
+
+        // ==========================================
+        // 7. GANTI HARI UJIAN (DAY 1 vs DAY 2) & RESET
+        // ==========================================
+        function setExamDay(day) {
+            if (currentDay === day) return;
+            const anySpinning = Object.values(wheelState).some(s => s.isSpinning);
+            if (anySpinning) {
+                showToast("Tunggu putaran roda selesai sebelum mengganti hari.");
+                return;
+            }
+
+            currentDay = day;
+            const tilawahCfg = WHEEL_CONFIGS.find(c => c.id === "tilawah");
+            tilawahCfg.items = TILAWAG_OPTIONS[day];
+
+            // Reset hasil tilawah karena daftar ayat berubah
+            wheelState.tilawah.selectedItem = null;
+            wheelState.tilawah.rotation = 0;
+
+            // Update tampilan tombol toggle
+            const btn1 = document.getElementById("btn-day1");
+            const btn2 = document.getElementById("btn-day2");
+            const dayLabel = document.getElementById("active-day-label");
+
+            if (day === "day1") {
+                btn1.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blush-800 text-white shadow-sm";
+                btn2.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-blush-800 hover:bg-blush-200/60";
+                dayLabel.textContent = "Jadwal Aktif: Day 1 (Jumat, 11 Desember 2026)";
+            } else {
+                btn2.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-blush-800 text-white shadow-sm";
+                btn1.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-blush-800 hover:bg-blush-200/60";
+                dayLabel.textContent = "Jadwal Aktif: Day 2 (Sabtu, 12 Desember 2026)";
+            }
+
+            // Re-render roda tilawah & summary
+            const wrap = document.getElementById("wheel-wrap-tilawah");
+            if (wrap) wrap.innerHTML = buildWheelSVG("tilawah", tilawahCfg.items);
+
+            const box = document.getElementById("result-box-tilawah");
+            const dot = document.getElementById("status-dot-tilawah");
+            if (dot) dot.className = "w-3 h-3 rounded-full mt-1.5 bg-blush-200";
+            if (box) {
+                box.className = "min-h-[68px] rounded-2xl p-3 mb-3 flex flex-col justify-center bg-blush-50/50 border border-dashed border-blush-200";
+                box.innerHTML = `<p class="text-xs text-center text-blush-800/55 font-medium">Klik tombol <strong>SPIN</strong> di bawah untuk mengundi materi</p>`;
+            }
+
+            renderSummaryGrid();
+            showToast(`Materi Tilawah diubah ke ${day === "day1" ? "Day 1 (Al-Jinn & Al-Mulk)" : "Day 2 (Al-Insan & As-Sajdah)"}`);
+        }
+
+        function resetAll() {
+            const anySpinning = Object.values(wheelState).some(s => s.isSpinning);
+            if (anySpinning) return;
+
+            WHEEL_CONFIGS.forEach(cfg => {
+                wheelState[cfg.id].selectedItem = null;
+                wheelState[cfg.id].rotation = 0;
+            });
+
+            document.getElementById("mentee-name-input").value = "";
+            document.getElementById("input-nim").value = "";
+            document.getElementById("input-firqah").value = "";
+            document.getElementById("input-status").value = "Hadir";
+            document.getElementById("input-materi-diujikan").value = "";
+            ["score-quran", "score-surah", "score-doa", "score-praktik", "score-survei", "score-pekanan"].forEach(id => {
+                document.getElementById(id).value = "";
+            });
+            recalculateScores();
+
+            renderAllWheelCards();
+            renderSummaryGrid();
+            showToast("Form & roda di-reset! Siap untuk mentee berikutnya.");
+        }
+
+        // ==========================================
+        // 8. INTEGRASI GOOGLE SHEETS, KALKULASI NILAI & RIWAYAT
+        // ==========================================
+        const STORAGE_URL_KEY = "bmai2026_webapp_url";
+        const STORAGE_HISTORY_KEY = "bmai2026_session_history";
+        let sessionHistory = [];
+
+        function initSheetIntegration() {
+            const savedUrl = localStorage.getItem(STORAGE_URL_KEY) || "";
+            const urlInput = document.getElementById("webapp-url-input");
+            if (urlInput && savedUrl) {
+                urlInput.value = savedUrl;
+            }
+            updateConnectionBadge(savedUrl);
+
+            try {
+                const savedHist = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || "[]");
+                if (Array.isArray(savedHist)) {
+                    sessionHistory = savedHist;
+                }
+            } catch (e) {
+                sessionHistory = [];
+            }
+            renderHistoryTable();
+        }
+
+        function saveWebAppUrl() {
+            const url = document.getElementById("webapp-url-input").value.trim();
+            localStorage.setItem(STORAGE_URL_KEY, url);
+            updateConnectionBadge(url);
+            if (url) {
+                showToast("URL Google Apps Script berhasil disimpan!");
+            } else {
+                showToast("URL dikosongkan.");
+            }
+        }
+
+        function updateConnectionBadge(url) {
+            const badge = document.getElementById("sheet-status-badge");
+            if (!badge) return;
+            if (url && url.startsWith("https://script.google.com/")) {
+                badge.textContent = "Terhubung ke Sheets";
+                badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200";
+            } else {
+                badge.textContent = "Belum Terhubung";
+                badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200";
+            }
+        }
+
+        function syncSpunMaterialsToField() {
+            const dayTag = currentDay === "day1" ? "Day 1" : "Day 2";
+            const parts = [`[${dayTag}]`];
+
+            const tilawah = wheelState.tilawah.selectedItem;
+            const sPendek = wheelState.surah_pendek.selectedItem;
+            const sSedang = wheelState.surah_sedang.selectedItem;
+            const sPanjang = wheelState.surah_panjang.selectedItem;
+            const dPendek = wheelState.doa_pendek.selectedItem;
+            const dSedang = wheelState.doa_sedang.selectedItem;
+            const dPanjang = wheelState.doa_panjang.selectedItem;
+            const praktik = wheelState.praktik.selectedItem;
+
+            if (tilawah) parts.push(`Tilawah: ${tilawah.label}`);
+            const surahList = [sPendek?.label, sSedang?.label, sPanjang?.label].filter(Boolean);
+            if (surahList.length) parts.push(`Surah: ${surahList.join(", ")}`);
+
+            const doaList = [dPendek?.label, dSedang?.label, dPanjang?.label].filter(Boolean);
+            if (doaList.length) parts.push(`Doa: ${doaList.join(", ")}`);
+
+            if (praktik) parts.push(`Praktik: ${praktik.label}`);
+
+            const field = document.getElementById("input-materi-diujikan");
+            if (field) {
+                field.value = parts.length > 1 ? parts.join(" | ") : "";
+            }
+        }
+
+        function handleAttendanceChange() {
+            const status = document.getElementById("input-status").value;
+            if (status === "Tidak Hadir") {
+                ["score-quran", "score-surah", "score-doa", "score-praktik", "score-survei"].forEach(id => {
+                    document.getElementById(id).value = 0;
+                });
+                recalculateScores();
+                showToast("Status Tidak Hadir: Skor ujian otomatis diisi 0.");
+            }
+        }
+
+        function recalculateScores() {
+            const quran = parseFloat(document.getElementById("score-quran").value) || 0;
+            const surah = parseFloat(document.getElementById("score-surah").value) || 0;
+            const doa = parseFloat(document.getElementById("score-doa").value) || 0;
+            const praktik = parseFloat(document.getElementById("score-praktik").value) || 0;
+            const survei = parseFloat(document.getElementById("score-survei").value) || 0;
+            const pekanan = parseFloat(document.getElementById("score-pekanan").value) || 0;
+
+            const totalUjian = quran + surah + doa + praktik + survei;
+            const nilaiAkhir = (0.6 * pekanan) + (0.4 * totalUjian);
+
+            document.getElementById("calc-total-ujian").textContent = Number.isInteger(totalUjian) ? totalUjian : totalUjian.toFixed(1);
+            document.getElementById("calc-nilai-akhir").textContent = nilaiAkhir.toFixed(1);
+        }
+
+        async function submitEvaluation() {
+            const nim = document.getElementById("input-nim").value.trim();
+            const nama = document.getElementById("mentee-name-input").value.trim();
+            const firqah = document.getElementById("input-firqah").value.trim();
+            const kategori = document.getElementById("input-kategori").value;
+            const status = document.getElementById("input-status").value;
+            const materiDiujikan = document.getElementById("input-materi-diujikan").value.trim();
+
+            if (!nama) {
+                showToast("Harap isi Nama Lengkap Mentee terlebih dahulu.");
+                document.getElementById("mentee-name-input").focus();
+                return;
+            }
+
+            const quran = document.getElementById("score-quran").value;
+            const surah = document.getElementById("score-surah").value;
+            const doa = document.getElementById("score-doa").value;
+            const praktik = document.getElementById("score-praktik").value;
+            const survei = document.getElementById("score-survei").value;
+            const pekanan = document.getElementById("score-pekanan").value;
+
+            const totalUjian = (parseFloat(quran) || 0) + (parseFloat(surah) || 0) + (parseFloat(doa) || 0) + (parseFloat(praktik) || 0) + (parseFloat(survei) || 0);
+
+            const payload = {
+                timestamp: new Date().toLocaleString("id-ID"),
+                nim,
+                nama,
+                firqah,
+                kategori,
+                pekanan,
+                quran: quran === "" ? 0 : quran,
+                surah: surah === "" ? 0 : surah,
+                doa: doa === "" ? 0 : doa,
+                praktik: praktik === "" ? 0 : praktik,
+                survei,
+                totalUjian,
+                status,
+                materiDiujikan: materiDiujikan || "(Materi tidak dicatat)"
+            };
+
+            const webAppUrl = (localStorage.getItem(STORAGE_URL_KEY) || document.getElementById("webapp-url-input").value.trim());
+            const submitBtn = document.getElementById("btn-submit-sheet");
+            const origHTML = submitBtn.innerHTML;
+
+            let syncedToSheets = false;
+
+            if (webAppUrl && webAppUrl.startsWith("https://script.google.com/")) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Mengirim ke Sheets...</span>`;
+                try {
+                    await fetch(webAppUrl, {
+                        method: "POST",
+                        mode: "no-cors",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload)
+                    });
+                    syncedToSheets = true;
+                    showToast(`Nilai & materi ${nama} berhasil dikirim ke Google Sheets!`);
+                } catch (err) {
+                    showToast("Gagal mengirim ke Sheets, data tetap disimpan di riwayat lokal.");
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = origHTML;
+                }
+            } else {
+                showToast(`Data ${nama} disimpan di riwayat sesi (URL Sheets belum diatur).`);
+            }
+
+            sessionHistory.unshift({ ...payload, synced: syncedToSheets });
+            localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(sessionHistory));
+            renderHistoryTable();
+        }
+
+        function renderHistoryTable() {
+            const tbody = document.getElementById("history-table-body");
+            const countEl = document.getElementById("history-count");
+            if (countEl) countEl.textContent = sessionHistory.length;
+            if (!tbody) return;
+
+            if (sessionHistory.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-4 px-3 text-center text-blush-800/50 italic">
+                            Belum ada data mentee yang disimpan pada sesi ini.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = sessionHistory.map(item => `
+                <tr class="hover:bg-blush-50/70 transition">
+                    <td class="py-2.5 px-3 font-mono text-blush-900">${escapeHTML(item.nim || "-")}</td>
+                    <td class="py-2.5 px-3 font-bold text-blush-900">${escapeHTML(item.nama)}</td>
+                    <td class="py-2.5 px-3 text-blush-800">${escapeHTML(item.firqah || "-")}</td>
+                    <td class="py-2.5 px-3 font-extrabold text-blush-800">${item.totalUjian} / 100</td>
+                    <td class="py-2.5 px-3 text-blush-900 max-w-xs">${escapeHTML(item.materiDiujikan)}</td>
+                    <td class="py-2.5 px-3 text-center">
+                        ${item.synced
+                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]"><i class="fa-solid fa-check"></i> Terkirim</span>`
+                            : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]">Lokal Saja</span>`
+                        }
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function downloadHistoryCSV() {
+            if (sessionHistory.length === 0) {
+                showToast("Belum ada data riwayat untuk diunduh.");
+                return;
+            }
+            const headers = ["NIM", "Nama Mentee", "Kelas/Firqah", "Kategori", "Nilai Pekanan", "Baca Al-Quran & Tajwid", "Hafalan Surah", "Hafalan Doa", "Praktik Ibadah", "Survei Mentoring", "Total Skor Ujian", "Status Kehadiran", "Materi yang Diujikan"];
+            const rows = sessionHistory.map(r => [
+                r.nim, r.nama, r.firqah, r.kategori, r.pekanan,
+                r.quran, r.surah, r.doa, r.praktik, r.survei,
+                r.totalUjian, r.status, r.materiDiujikan
+            ].map(val => `"${String(val ?? "").replace(/"/g, '""')}"`).join(","));
+
+            const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + [headers.join(","), ...rows].join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Rekap_Ujian_BMAI_2026_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("File CSV rekap penilaian berhasil diunduh!");
+        }
+
+        function clearHistoryLog() {
+            sessionHistory = [];
+            localStorage.removeItem(STORAGE_HISTORY_KEY);
+            renderHistoryTable();
+            showToast("Riwayat sesi lokal dibersihkan.");
+        }
+
+        function openAppsScriptModal() {
+            const modal = document.getElementById("appscript-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeAppsScriptModal() {
+            const modal = document.getElementById("appscript-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function copyAppsScriptCode() {
+            const codeText = document.getElementById("apps-script-code").textContent;
+            const textarea = document.createElement("textarea");
+            textarea.value = codeText;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Kode Apps Script berhasil disalin! Silakan tempel di Google Sheets.");
+            } catch (err) {
+                showToast("Gagal menyalin kode.");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==========================================
+        // 9. SALIN HASIL & MODAL POPUP
+        // ==========================================
+        function copySummary() {
+            const menteeName = document.getElementById("mentee-name-input").value.trim();
+            const dayText = currentDay === "day1" ? "Day 1 (Jumat, 11 Des 2026)" : "Day 2 (Sabtu, 12 Des 2026)";
+
+            let lines = [
+                "HASIL SPIN MATERI UJIAN MENTORING BMAI 2026",
+                `Hari Ujian : ${dayText}`
+            ];
+            if (menteeName) {
+                lines.push(`Peserta    : ${menteeName}`);
+            }
+            lines.push("----------------------------------------");
+
+            WHEEL_CONFIGS.forEach(cfg => {
+                const sel = wheelState[cfg.id].selectedItem;
+                const val = sel ? sel.full : "(Belum di-spin)";
+                lines.push(`• ${cfg.title}: ${val}`);
+                if (cfg.id === "tilawah" && sel) {
+                    lines.push(`  Catatan: + 3 pertanyaan hukum tajwid`);
+                }
+            });
+
+            const textToCopy = lines.join("\n");
+
+            // Gunakan textarea fallback agar 100% aman di dalam iframe maupun browser biasa
+            const textarea = document.createElement("textarea");
+            textarea.value = textToCopy;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Ringkasan soal mentee berhasil disalin ke clipboard!");
+            } catch (err) {
+                showToast("Gagal menyalin teks.");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function openResultModal(cfg, selected) {
+            document.getElementById("modal-category").textContent = cfg.title;
+            document.getElementById("modal-title").textContent = selected.full;
+
+            const latinBox = document.getElementById("modal-latin-box");
+            const latinText = document.getElementById("modal-latin-text");
+            if (selected.latin) {
+                latinBox.classList.remove("hidden");
+                latinText.textContent = `"${selected.latin}"`;
+            } else {
+                latinBox.classList.add("hidden");
+            }
+
+            document.getElementById("modal-note").textContent = selected.note || "";
+            const modal = document.getElementById("result-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeResultModal() {
+            const modal = document.getElementById("result-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        // ==========================================
+        // 9. UTILITAS (TOAST, CONFETTI, ESCAPE HTML)
+        // ==========================================
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            const msgEl = document.getElementById("toast-message");
+            msgEl.textContent = msg;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 3000);
+        }
+
+        function triggerSmallConfetti() {
+            if (typeof confetti === "function") {
+                confetti({
+                    particleCount: 45,
+                    spread: 60,
+                    origin: { y: 0.7 },
+                    colors: ["#8d4a5a", "#f43f6b", "#ffb3c1", "#ffd9df"]
+                });
+            }
+        }
+
+        function triggerBigConfetti() {
+            if (typeof confetti === "function") {
+                confetti({
+                    particleCount: 110,
+                    spread: 85,
+                    origin: { y: 0.6 },
+                    colors: ["#8d4a5a", "#f43f6b", "#ffb3c1", "#ffd9df", "#b76e79"]
+                });
+            }
+        }
+
+        function escapeHTML(str) {
+            if (!str) return "";
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Inisialisasi saat halaman siap
+        window.addEventListener("DOMContentLoaded", () => {
+            renderAllWheelCards();
+            renderSummaryGrid();
+            initSheetIntegration();
+        });
+    </script>
+</body>
+</html>
